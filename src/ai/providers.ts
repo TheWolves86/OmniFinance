@@ -8,7 +8,7 @@ export type ProviderResponse = { text: string; toolCalls: ToolCall[] };
 export type ProviderRequest = { messages: ChatMessage[]; tools: unknown[]; model?: string };
 
 const keyByProvider: Record<AIProviderName, string> = { gemini: STORAGE_KEYS.AI_API_KEY_GEMINI, anthropic: STORAGE_KEYS.AI_API_KEY_ANTHROPIC, openai: STORAGE_KEYS.AI_API_KEY_OPENAI, xai: STORAGE_KEYS.AI_API_KEY_XAI };
-const defaultModels: Record<AIProviderName, string> = { gemini: "gemini-2.0-flash", anthropic: "claude-3-5-sonnet-20241022", openai: "gpt-4o-mini", xai: "grok-2" };
+const defaultModels: Record<AIProviderName, string> = { gemini: "gemini-3.7-flash", anthropic: "claude-3-5-sonnet-20241022", openai: "gpt-4o-mini", xai: "grok-2" };
 
 // ─── Provider-specific tool schema normalizers ───────────────────────────────
 // Each AI provider expects a slightly different JSON schema dialect for function

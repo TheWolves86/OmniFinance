@@ -2,6 +2,7 @@ import { db } from "../db";
 import { getAccountById, updateBalance } from "../db/repository/account";
 import { getBillById, setBillPaid } from "../db/repository/bills";
 import { createTransaction } from "../db/repository/transaction";
+import { refreshScheduledFinancialNotifications } from "./notificationScheduler";
 
 export async function payBill(billId: string, accountId: string, categoryId: string) {
   if (!billId || !accountId || !categoryId) throw new Error("Bill payment details are incomplete");
@@ -27,5 +28,11 @@ export async function payBill(billId: string, accountId: string, categoryId: str
       transactionDate: Date.now(),
     });
     await updateBalance(account.id, account.balance - bill.amount);
+
+    // Clear any unread in-app notifications for this specific bill
+    await db.runAsync(`UPDATE app_notifications SET is_read = 1 WHERE category = 'bills' AND action_params LIKE ?`, `%${billId}%`);
   });
+
+  // Re-build the native push notification schedule now that this bill is paid
+  await refreshScheduledFinancialNotifications();
 }
