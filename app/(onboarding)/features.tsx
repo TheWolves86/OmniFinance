@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
   },
   screen: {
+    flex: 1,
     paddingHorizontal: 15,
   },
   header: {
@@ -86,7 +87,6 @@ const styles = StyleSheet.create({
   },
   headerDescription: {
     color: "#666",
-
   },
   featureContainer: {
     marginTop: 20,
@@ -133,8 +133,9 @@ const styles = StyleSheet.create({
       paddingRight: 8
   },
   footer: {
-    marginTop: "35%",
-    
+    flex: 1,
+    justifyContent: "flex-end",
+    paddingBottom: 24,
   },
   footerButton: {
     backgroundColor: "#0A1628",

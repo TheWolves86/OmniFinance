@@ -36,7 +36,7 @@ export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
       toolMessages.push({ role: "tool", content: typeof executed.result === "string" ? executed.result : JSON.stringify(executed.result), toolCallId: call.id, name: call.name });
     }
 
-    currentMessages.push({ role: "assistant", content: response.text || "I checked OmniFinance data using tools." });
+    currentMessages.push({ role: "assistant", content: response.text || "", toolCalls: response.toolCalls });
     currentMessages.push(...toolMessages);
   }
 

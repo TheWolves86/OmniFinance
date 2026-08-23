@@ -29,7 +29,16 @@
       "expo-notifications",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "./plugins/withNotificationListener"
+      "./plugins/withNotificationListener",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#ffffff",
+          "resizeMode": "contain"
+        }
+      ]
     ],
     "extra": {
       "router": {},

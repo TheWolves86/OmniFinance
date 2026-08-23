@@ -2,6 +2,10 @@ import { db } from "./index";
 
 let initialized = false;
 
+export function resetInitFlag(): void {
+  initialized = false;
+}
+
 export async function initializeDatabase(): Promise<void> {
   if (initialized) return;
 

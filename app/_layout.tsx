@@ -14,12 +14,16 @@ import { captureShortcutPayload } from "@/src/capture/pipeline";
 import { configureNotifications } from "@/src/services/notificationService";
 import { refreshScheduledFinancialNotifications } from "@/src/services/notificationScheduler";
 import { useRouter } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+
   useEffect(() => {
     let mounted = true;
     setReady(false);
@@ -35,9 +39,15 @@ export default function RootLayout() {
         } catch (notificationError) {
           console.warn("Notifications unavailable; continuing without them.", String(notificationError));
         }
-        if (mounted) setReady(true);
+        if (mounted) {
+          setReady(true);
+          await SplashScreen.hideAsync();
+        }
       } catch (cause) {
-        if (mounted) setError(cause instanceof Error ? cause : new Error(String(cause)));
+        if (mounted) {
+          setError(cause instanceof Error ? cause : new Error(String(cause)));
+          await SplashScreen.hideAsync();
+        }
       }
     })();
     return () => { mounted = false; };

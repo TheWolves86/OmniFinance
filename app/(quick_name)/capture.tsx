@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -14,6 +14,13 @@ export default function CaptureSetup() {
   useEffect(() => {
     void isCaptureEnabled().then(setEnabled);
     if (Platform.OS === "android") void isAndroidNotificationAccessEnabled().then(setAccessGranted);
+    // Re-check permission when user returns from Android notification listener settings
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active" && Platform.OS === "android") {
+        void isAndroidNotificationAccessEnabled().then(setAccessGranted);
+      }
+    });
+    return () => subscription.remove();
   }, []);
 
   const openAndroidSettings = () => Platform.OS === "android"
