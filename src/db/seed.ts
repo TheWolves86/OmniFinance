@@ -7,7 +7,7 @@ const expenseCategories = [
   ["Groceries", "basket-outline"], ["Utilities", "flash-outline"],
   ["Housing", "home-outline"], ["Personal Care", "heart-outline"],
   ["Savings", "wallet-outline"], ["Entertainment", "film-outline"],
-  ["Miscellaneous", "cube-outline"], ["Other", "ellipsis-horizontal-circle-outline"],
+  ["Shopping", "cart-outline"], ["Miscellaneous", "cube-outline"], ["Other", "ellipsis-horizontal-circle-outline"],
 ] as const;
 const incomeCategories = [
   ["Salary", "cash-outline"], ["Freelance", "laptop-outline"],

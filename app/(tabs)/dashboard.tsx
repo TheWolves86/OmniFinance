@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     color: '#0B1D3A',
   },
   notificationButton: {
-    padding: 4,
+    padding: 8,
   },
   greetingContainer: {
     marginTop: 18,

@@ -7,5 +7,4 @@ export async function drainNativeCaptureQueue() {
   if (!(await isCaptureEnabled())) return;
   const items = await NativeModules.OmniFinanceCapture.drainPending();
   for (const item of items ?? []) await captureNotification(item);
-  if (NativeModules.OmniFinanceCapture.clearPending) await NativeModules.OmniFinanceCapture.clearPending();
 }

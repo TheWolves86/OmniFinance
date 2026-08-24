@@ -16,7 +16,7 @@ export async function refreshScheduledFinancialNotifications() {
 
     for (const bill of bills as any[]) {
       const days = Math.ceil((Number(bill.dueDate) - now) / day);
-      if (!bill.isPaid && days >= 0 && days <= 7) await publishNotification({ category: "bills", title: String(bill.title) + " bill due in " + days + " day" + (days === 1 ? "" : "s"), description: "₹" + Number(bill.amount).toLocaleString("en-IN"), actionRoute: "/(quick_name)/bills", actionParams: JSON.stringify({ billId: bill.id }), dedupeKey: "bill:" + bill.id + ":" + new Date(bill.dueDate).toISOString().slice(0, 10) }, { notify: true });
+      if (!bill.isPaid && days >= 0 && days <= 7) await publishNotification({ category: "bills", title: String(bill.title) + " bill due in " + days + " day" + (days === 1 ? "" : "s"), description: "₹" + Number(bill.amount).toLocaleString("en-IN"), actionRoute: "/(quick_name)/bills", actionParams: JSON.stringify({ billId: bill.id }), dedupeKey: "bill:" + bill.id + ":" + days + "d" }, { notify: true });
     }
     for (const goal of goals as any[]) {
       if (!goal.isCompleted && Number(goal.targetAmount) > 0) {
@@ -26,7 +26,7 @@ export async function refreshScheduledFinancialNotifications() {
     }
     for (const policy of insurance as any[]) {
       const days = Math.ceil((Number(policy.renewalDate) - now) / day);
-      if (days >= 0 && days <= 30) await publishNotification({ category: "insurance", title: String(policy.policyName) + " renews in " + days + " days", description: String(policy.providerName) + " · ₹" + Number(policy.premiumAmount).toLocaleString("en-IN"), actionRoute: "/(quick_name)/insurance", dedupeKey: "insurance:" + policy.id + ":" + new Date(policy.renewalDate).toISOString().slice(0, 10) }, { notify: true });
+      if (days >= 0 && days <= 30) await publishNotification({ category: "insurance", title: String(policy.policyName) + " renews in " + days + " days", description: String(policy.providerName) + " · ₹" + Number(policy.premiumAmount).toLocaleString("en-IN"), actionRoute: "/(quick_name)/insurance", dedupeKey: "insurance:" + policy.id + ":" + days + "d" }, { notify: true });
     }
     const month = new Date().toISOString().slice(0, 7);
     for (const budget of budgets as any[]) {

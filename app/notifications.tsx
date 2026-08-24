@@ -10,7 +10,7 @@ function sections(items: AppNotification[]) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const current = items.filter((item) => item.createdAt >= today.getTime());
   const earlier = items.filter((item) => item.createdAt < today.getTime());
-  return [{ title: "TODAY", data: current }, ...(earlier.length ? [{ title: "EARLIER", data: earlier }] : [])];
+  return [...(current.length ? [{ title: "TODAY", data: current }] : []), ...(earlier.length ? [{ title: "EARLIER", data: earlier }] : [])];
 }
 export default function NotificationsScreen() {
   const router = useRouter(); const [items, setItems] = useState<AppNotification[]>([]); const [loading, setLoading] = useState(true);

@@ -20,7 +20,7 @@ export async function findDetectedDuplicate(data: Pick<DetectedInput,"referenceI
     if(ledgerReference)return {id:ledgerReference.id,confidence:1};
   }
   if (!data.accountId || !data.merchant?.trim()) return null;
-  const candidates = await tx.getAllAsync(`SELECT id,merchant FROM transactions WHERE amount=? AND type=? AND account_id=? AND transaction_date BETWEEN ? AND ?`,data.amount,data.type,data.accountId,data.transactionDate-120000,data.transactionDate+120000);
+  const candidates = await tx.getAllAsync(`SELECT id,title AS merchant FROM transactions WHERE amount=? AND type=? AND account_id=? AND transaction_date BETWEEN ? AND ?`,data.amount,data.type,data.accountId,data.transactionDate-120000,data.transactionDate+120000);
   const normalized = data.merchant.trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
   const ledger = candidates.find((row:any) => String(row.merchant ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "") === normalized);
   if(ledger)return {id:ledger.id,confidence:0.85};

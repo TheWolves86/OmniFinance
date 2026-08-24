@@ -84,6 +84,7 @@ export function parsePaymentNotification(input: NotificationInput): ParsedCandid
   const directionMatch = direction.exec(rawText);
   const merchant = directionMatch?.[1] ? cleanMerchant(directionMatch[1]) : undefined;
   const referenceId = rawText.match(/(?:upi|ref(?:erence)?|txn(?:\s*id)?)\s*[:#-]?\s*([A-Z0-9]{6,})/i)?.[1];
+  const accountHint = rawText.match(/(?:ac|a\/c|account|card)\s*(?:no\.?|ending)?\s*(?:in|with)?\s*(?:[x*.-]*)\s*(\d{4})/i)?.[1];
   const upiHandle = rawText.match(/[\w.-]+@[\w.-]+/)?.[0];
-  return { source: isTransfer ? `${source}_transfer` : source, sourcePackage: input.packageName, sourceApp: input.appName, rawText, merchant, amount, type, transactionDate: input.timestamp ?? Date.now(), referenceId, upiHandle, parser: `${source}NotificationParser`, parserVersion: "1.1", confidence: referenceId ? 0.96 : merchant ? 0.82 : 0.65 };
+  return { source: isTransfer ? `${source}_transfer` : source, sourcePackage: input.packageName, sourceApp: input.appName, rawText, merchant, amount, type, transactionDate: input.timestamp ?? Date.now(), referenceId, accountHint, upiHandle, parser: `${source}NotificationParser`, parserVersion: "1.1", confidence: referenceId ? 0.96 : merchant ? 0.82 : 0.65 };
 }

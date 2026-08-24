@@ -25,7 +25,7 @@ export async function approveDetectedTransaction(id: string) {
     if (!Number.isFinite(detected.amount) || detected.amount <= 0) throw new Error("Amount must be greater than zero");
     if (detected.type === "transfer") {
       if (!detected.accountId || !detected.transferToAccountId || detected.accountId === detected.transferToAccountId) throw new Error("Select different source and destination accounts before approving");
-      const duplicate = await findDetectedDuplicate(detected);
+      const duplicate = await findDetectedDuplicate({ ...detected, excludeId: id });
       if (duplicate && duplicate.id !== id && duplicate.confidence >= 0.85) throw new Error("This transaction already exists in the ledger or review queue");
       const from = await getAccountById(detected.accountId);
       const to = await getAccountById(detected.transferToAccountId);

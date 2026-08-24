@@ -29,11 +29,15 @@ export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
 
     const toolMessages: ChatMessage[] = [];
     for (const call of response.toolCalls) {
-      const executed = await executeAITool(call.name, call.arguments);
-      if (executed.pendingAction) {
-        return { text: response.text || "I can do that, but I need your confirmation first.", pendingAction: executed.pendingAction };
+      try {
+        const executed = await executeAITool(call.name, call.arguments);
+        if (executed.pendingAction) {
+          return { text: response.text || "I can do that, but I need your confirmation first.", pendingAction: executed.pendingAction };
+        }
+        toolMessages.push({ role: "tool", content: typeof executed.result === "string" ? executed.result : JSON.stringify(executed.result), toolCallId: call.id, name: call.name });
+      } catch (toolError) {
+        toolMessages.push({ role: "tool", content: JSON.stringify({ error: toolError instanceof Error ? toolError.message : "Tool execution failed" }), toolCallId: call.id, name: call.name });
       }
-      toolMessages.push({ role: "tool", content: typeof executed.result === "string" ? executed.result : JSON.stringify(executed.result), toolCallId: call.id, name: call.name });
     }
 
     currentMessages.push({ role: "assistant", content: response.text || "", toolCalls: response.toolCalls });
@@ -46,3 +50,4 @@ export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
 export async function confirmCoachAction(action: PendingAction) {
   return executeAITool(action.name, action.arguments, true);
 }
+

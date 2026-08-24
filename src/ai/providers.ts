@@ -8,7 +8,7 @@ export type ProviderResponse = { text: string; toolCalls: ToolCall[] };
 export type ProviderRequest = { messages: ChatMessage[]; tools: unknown[]; model?: string };
 
 const keyByProvider: Record<AIProviderName, string> = { gemini: STORAGE_KEYS.AI_API_KEY_GEMINI, anthropic: STORAGE_KEYS.AI_API_KEY_ANTHROPIC, openai: STORAGE_KEYS.AI_API_KEY_OPENAI, xai: STORAGE_KEYS.AI_API_KEY_XAI };
-const defaultModels: Record<AIProviderName, string> = { gemini: "gemini-3.7-flash", anthropic: "claude-3-5-sonnet-20241022", openai: "gpt-4o-mini", xai: "grok-2" };
+const defaultModels: Record<AIProviderName, string> = { gemini: "gemini-3.7-flash", anthropic: "claude-sonnet-5", openai: "gpt-5.6-luna", xai: "grok-4.6" };
 
 // ─── Provider-specific tool schema normalizers ───────────────────────────────
 // Each AI provider expects a slightly different JSON schema dialect for function
@@ -38,10 +38,24 @@ function stripAdditionalProperties(schema: any): any {
  * They do NOT accept: additionalProperties, default, $schema, $ref, oneOf, anyOf, allOf, not,
  * pattern, format, minLength, maxLength, minimum, maximum, minItems, maxItems, uniqueItems.
  */
+function uppercaseTypes(schema: any): any {
+  if (!schema || typeof schema !== "object") return schema;
+  if (Array.isArray(schema)) return schema.map(uppercaseTypes);
+  const result: any = {};
+  for (const key of Object.keys(schema)) {
+    if (key === "type" && typeof schema[key] === "string") {
+      result[key] = schema[key].toUpperCase();
+    } else {
+      result[key] = uppercaseTypes(schema[key]);
+    }
+  }
+  return result;
+}
+
 function normalizeForGemini(tool: any): { name: string; description: string; parameters?: any } {
   const decl: any = { name: tool.name, description: tool.description || "" };
   if (tool.parameters) {
-    decl.parameters = stripAdditionalProperties(tool.parameters);
+    decl.parameters = uppercaseTypes(stripAdditionalProperties(tool.parameters));
   }
   return decl;
 }
@@ -167,6 +181,16 @@ async function anthropic(input: ProviderRequest, key: string): Promise<ProviderR
     }
     return { role: item.role, content: item.content };
   });
+  // Merge consecutive user messages (from multiple tool results) into single turns
+  const mergedMessages: typeof messages = [];
+  for (const entry of messages) {
+    const prev = mergedMessages[mergedMessages.length - 1];
+    if (prev && prev.role === "user" && entry.role === "user" && Array.isArray(prev.content) && Array.isArray(entry.content)) {
+      (prev.content as any[]).push(...(entry.content as any[]));
+    } else {
+      mergedMessages.push(entry);
+    }
+  }
 
   const data = await request("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -175,7 +199,7 @@ async function anthropic(input: ProviderRequest, key: string): Promise<ProviderR
       model: input.model || defaultModels.anthropic,
       max_tokens: 1200,
       system,
-      messages,
+      messages: mergedMessages,
       tools: input.tools.map((tool) => normalizeForAnthropic(tool))
     })
   });
@@ -214,6 +238,17 @@ async function gemini(input: ProviderRequest, key: string): Promise<ProviderResp
     return { role: "user", parts: [{ text: item.content }] };
   });
 
+  // Merge consecutive user messages (multiple tool results) into single turns
+  const mergedContents: Array<{ role: string; parts: any[] }> = [];
+  for (const entry of contents) {
+    const prev = mergedContents[mergedContents.length - 1];
+    if (prev && prev.role === "user" && entry.role === "user") {
+      prev.parts.push(...(entry.parts as any[]));
+    } else {
+      mergedContents.push({ role: entry.role, parts: [...entry.parts] });
+    }
+  }
+
   // Normalize tools for Gemini: strip additionalProperties from all declarations
   const functionDeclarations = input.tools.map((tool) => normalizeForGemini(tool));
 
@@ -223,7 +258,7 @@ async function gemini(input: ProviderRequest, key: string): Promise<ProviderResp
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       systemInstruction: system ? { parts: [{ text: system }] } : undefined,
-      contents,
+      contents: mergedContents,
       tools: [{ functionDeclarations }]
     })
   });

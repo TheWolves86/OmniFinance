@@ -16,7 +16,9 @@ public class OmniFinanceCaptureModule extends ReactContextBaseJavaModule {
   @com.facebook.react.bridge.ReactMethod public void setCaptureEnabled(boolean enabled, Promise promise) { getReactApplicationContext().getSharedPreferences("omnifinance_capture", 0).edit().putBoolean("capture_enabled", enabled).apply(); promise.resolve(null); }
   @com.facebook.react.bridge.ReactMethod public void drainPending(Promise promise) {
     try {
-      String raw = getReactApplicationContext().getSharedPreferences("omnifinance_capture", 0).getString("pending", "[]");
+      android.content.SharedPreferences prefs = getReactApplicationContext().getSharedPreferences("omnifinance_capture", 0);
+      String raw = prefs.getString("pending", "[]");
+      prefs.edit().putString("pending", "[]").apply();
       JSONArray values = new JSONArray(raw);
       WritableArray result = Arguments.createArray();
       for (int i = 0; i < values.length(); i++) {

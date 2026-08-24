@@ -73,7 +73,7 @@ export default function AICoachScreen() {
       {error && <View style={styles.error}><Text style={styles.errorText} numberOfLines={3}>{error}</Text><Pressable onPress={() => { setError(null); void send(); }}><Text style={styles.retry}>Retry</Text></Pressable></View>}
       {pending && <View style={styles.confirmCard}><Text style={styles.confirmTitle}>{pending.summary}</Text><View style={styles.confirmRow}><Pressable style={styles.cancelButton} onPress={() => setPending(null)}><Text>Cancel</Text></Pressable><Pressable style={styles.confirmButton} onPress={() => void confirm()}><Text style={styles.confirmText}>Confirm</Text></Pressable></View></View>}
       {!pending && <View style={styles.chipsContainer}><FlatList horizontal data={quickPrompts} keyExtractor={(item) => item} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} renderItem={({ item }) => <Pressable style={({ pressed }) => [styles.chip, pressed && styles.pressed]} onPress={() => void send(item)}><Text style={styles.chipText}>{item}</Text></Pressable>} /></View>}
-      <View style={styles.inputRow}><TextInput value={input} onChangeText={setInput} placeholder="Ask your AI Coach…" placeholderTextColor="#9CA3AF" style={styles.input} multiline maxLength={2000} editable={!loading} /><Pressable disabled={!input.trim() || loading} style={[styles.send, (!input.trim() || loading) && styles.sendDisabled]} onPress={() => void send()}><Ionicons name="arrow-up" size={20} color="#FFFFFF" /></Pressable></View>
+      <View style={styles.inputRow}><TextInput value={input} onChangeText={setInput} placeholder="Ask your AI Coach…" placeholderTextColor="#9CA3AF" style={styles.input} multiline maxLength={2000} editable={!loading && !pending} /><Pressable disabled={!input.trim() || loading || !!pending} style={[styles.send, (!input.trim() || loading || !!pending) && styles.sendDisabled]} onPress={() => void send()}><Ionicons name="arrow-up" size={20} color="#FFFFFF" /></Pressable></View>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   backButton: { width: 52, paddingVertical: 8 }, headerActions: { width: 52, flexDirection: "row", justifyContent: "flex-end" },
   safe: { flex: 1, backgroundColor: "#F8F9FB" }, screen: { flex: 1, paddingHorizontal: 20 }, header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: 10, paddingBottom: 14 }, brand: { fontSize: 18, fontWeight: "700", color: "#0B1D3A" }, iconButton: { padding: 8 }, messages: { paddingVertical: 10, gap: 12 }, bubble: { maxWidth: "86%", borderRadius: 18, padding: 14 }, aiBubble: { alignSelf: "flex-start", backgroundColor: "#FFFFFF", borderBottomLeftRadius: 5 }, userBubble: { alignSelf: "flex-end", backgroundColor: "#0B1D3A", borderBottomRightRadius: 5 }, aiText: { color: "#0B1D3A", lineHeight: 21 }, userText: { color: "#FFFFFF", lineHeight: 21 }, typing: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8 }, typingText: { color: "#7B8190", fontSize: 12 },
   // ── Suggestion chips: compact horizontal strip, NOT flex-expanding cards ──
-  chipsContainer: { height: 44 },
+  chipsContainer: { height: 48 },
   chips: { gap: 8, paddingVertical: 6, alignItems: "center" },
   chip: { backgroundColor: "#FFFFFF", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9, height: 34, justifyContent: "center" },
   pressed: { opacity: 0.65 },

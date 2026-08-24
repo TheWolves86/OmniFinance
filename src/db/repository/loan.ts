@@ -59,6 +59,7 @@ export async function makeLoanPayment(loanId: string, accountId: string, amount:
       const now = Date.now();
       await db.runAsync("UPDATE accounts SET balance=balance-?,updated_at=? WHERE id=? AND balance>=?", amount, now, accountId, amount);
       await db.runAsync("UPDATE loans SET remaining_amount=?,paid_months=?,status=?,updated_at=? WHERE id=?", remainingAmount, paidMonths, remainingAmount === 0 ? "completed" : "active", now, loanId);
+      await db.runAsync("INSERT INTO transactions (id,title,amount,type,category_id,account_id,note,payment_method,receipt_image,tags,capture_source,capture_reference_id,detected_transaction_id,transaction_date,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", randomUUID(), `Loan payment: ${loan.name}`, amount, "expense", "", accountId, `EMI payment for ${loan.name}`, null, null, null, "system", null, null, now, now, now);
     });
   } catch (error) {
     throw new Error(`Unable to make loan payment: ${String(error)}`);
