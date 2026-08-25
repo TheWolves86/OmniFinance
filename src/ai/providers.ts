@@ -52,10 +52,23 @@ function uppercaseTypes(schema: any): any {
   return result;
 }
 
+const GEMINI_UNSUPPORTED = new Set(["additionalProperties", "default", "$schema", "$ref", "oneOf", "anyOf", "allOf", "not", "pattern", "format", "minLength", "maxLength", "minimum", "maximum", "minItems", "maxItems", "uniqueItems"]);
+
+function stripGeminiUnsupported(schema: any): any {
+  if (!schema || typeof schema !== "object") return schema;
+  if (Array.isArray(schema)) return schema.map(stripGeminiUnsupported);
+  const result: any = {};
+  for (const key of Object.keys(schema)) {
+    if (GEMINI_UNSUPPORTED.has(key)) continue;
+    result[key] = stripGeminiUnsupported(schema[key]);
+  }
+  return result;
+}
+
 function normalizeForGemini(tool: any): { name: string; description: string; parameters?: any } {
   const decl: any = { name: tool.name, description: tool.description || "" };
   if (tool.parameters) {
-    decl.parameters = uppercaseTypes(stripAdditionalProperties(tool.parameters));
+    decl.parameters = uppercaseTypes(stripGeminiUnsupported(tool.parameters));
   }
   return decl;
 }
@@ -221,7 +234,14 @@ async function gemini(input: ProviderRequest, key: string): Promise<ProviderResp
   const contents = input.messages.filter((item) => item.role !== "system").map((item) => {
     if (item.role === "tool") {
       let responseObj: any = { content: item.content };
-      try { responseObj = JSON.parse(item.content); } catch { /* text fallback */ }
+      try { 
+        const parsed = JSON.parse(item.content); 
+        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+          responseObj = parsed;
+        } else {
+          responseObj = { result: parsed };
+        }
+      } catch { /* text fallback */ }
       return { role: "user", parts: [{ functionResponse: { name: item.name || "tool", response: responseObj } }] };
     }
     if (item.role === "assistant") {
