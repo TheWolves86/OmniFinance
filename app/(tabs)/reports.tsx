@@ -707,7 +707,7 @@ export default function ReportsPage() {
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
-        style={{ backgroundColor: "#F8F9FB" }}
+        style={styles.scrollViewBackground}
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={loadReports} tintColor="#0B1D3A" />
         }
@@ -1511,6 +1511,9 @@ const REPORT_COLORS = [
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#F8F9FB",
+  },
+  scrollViewBackground: {
     backgroundColor: "#F8F9FB",
   },
 
