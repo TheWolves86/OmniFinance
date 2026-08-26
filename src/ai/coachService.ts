@@ -19,7 +19,11 @@ function providerFromValue(value: string | null): AIProviderName {
 
 export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
   const provider = providerFromValue(await getItem(STORAGE_KEYS.AI_PROVIDER));
-  const currentMessages: ChatMessage[] = [{ role: "system", content: COACH_SYSTEM_PROMPT }, ...history.slice(-12)];
+  
+  const now = new Date();
+  const SYSTEM_PROMPT = COACH_SYSTEM_PROMPT + `\nThe current date and time is ${now.toISOString()}. When queried about 'this month', 'last month', etc., use this as the reference point for timestamps. If a tool returns an error, DO NOT hallucinate or guess the data. Respond gracefully saying you could not access the data right now and ask the user to retry.`;
+  
+  const currentMessages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }, ...history.slice(-12)];
   
   for (let loop = 0; loop < 5; loop++) {
     const response = await sendToProvider(provider, { messages: currentMessages, tools: [...AI_TOOLS] });
@@ -36,6 +40,7 @@ export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
         }
         toolMessages.push({ role: "tool", content: typeof executed.result === "string" ? executed.result : JSON.stringify(executed.result), toolCallId: call.id, name: call.name });
       } catch (toolError) {
+        console.error("[AI TOOL ERROR]", { tool: call.name, arguments: call.arguments, error: toolError });
         toolMessages.push({ role: "tool", content: JSON.stringify({ error: toolError instanceof Error ? toolError.message : "Tool execution failed" }), toolCallId: call.id, name: call.name });
       }
     }

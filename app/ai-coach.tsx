@@ -30,18 +30,11 @@ export default function AICoachScreen() {
       setMessages((current) => [...current, { id: Date.now().toString() + "-assistant", role: "assistant", content: result.text, pendingAction: result.pendingAction }]);
       setPending(result.pendingAction ?? null);
     } catch (cause) {
-      // Show ONE clean error message, not raw API internals
       const raw = cause instanceof Error ? cause.message : "The AI Coach could not respond.";
-      // Sanitize: strip repeated schema errors, API keys, and payload internals
-      const sanitized = raw.length > 200 ? raw.slice(0, 200) + "…" : raw;
-      const isSchemaError = sanitized.includes("Unknown name") || sanitized.includes("Invalid JSON payload");
-      const isKeyError = sanitized.toLowerCase().includes("api key") || sanitized.includes("401") || sanitized.includes("403");
-      if (isSchemaError) {
-        setError("AI request format error. Please update the app or check AI settings.");
-      } else if (isKeyError) {
-        setError("API key issue. Check your key in AI Settings.");
+      if (raw.includes("Failed to fetch") || raw.includes("Network request failed") || raw.includes("Provider request failed")) {
+        setError("I couldn't access your financial data right now. Please try again.");
       } else {
-        setError(sanitized);
+        setError(raw);
       }
     }
     finally { setLoading(false); setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50); }

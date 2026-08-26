@@ -113,8 +113,14 @@ async function request(url: string, init: RequestInit) {
     const body = await response.text();
     let parsed: any = null;
     try { parsed = body ? JSON.parse(body) : null; } catch { /* provider returned non-JSON */ }
-    if (!response.ok) throw new Error(parsed?.error?.message || parsed?.message || "Provider request failed (" + response.status + ")");
+    if (!response.ok) {
+      console.error("[PROVIDER ERROR]", { url, status: response.status, body });
+      throw new Error(parsed?.error?.message || parsed?.message || "Provider request failed (" + response.status + ")");
+    }
     return parsed;
+  } catch (error) {
+    console.error("[FETCH ERROR]", { url, error });
+    throw error;
   } finally { clearTimeout(timer); }
 }
 
@@ -182,15 +188,15 @@ async function anthropic(input: ProviderRequest, key: string): Promise<ProviderR
       return { role: "user", content: [{ type: "tool_result", tool_use_id: item.toolCallId || "tool_default", content: item.content }] };
     }
     if (item.role === "assistant" && item.toolCalls && item.toolCalls.length > 0) {
-      return {
-        role: "assistant",
-        content: item.toolCalls.map((call) => ({
-          type: "tool_use",
-          id: call.id,
-          name: call.name,
-          input: call.arguments || {}
-        }))
-      };
+      const content: any[] = [];
+      if (item.content) content.push({ type: "text", text: item.content });
+      content.push(...item.toolCalls.map((call) => ({
+        type: "tool_use",
+        id: call.id,
+        name: call.name,
+        input: call.arguments || {}
+      })));
+      return { role: "assistant", content };
     }
     return { role: item.role, content: item.content };
   });
@@ -246,12 +252,12 @@ async function gemini(input: ProviderRequest, key: string): Promise<ProviderResp
     }
     if (item.role === "assistant") {
       if (item.toolCalls && item.toolCalls.length > 0) {
-        return {
-          role: "model",
-          parts: item.toolCalls.map((call) => ({
-            functionCall: { name: call.name, args: call.arguments || {} }
-          }))
-        };
+        const parts: any[] = [];
+        if (item.content) parts.push({ text: item.content });
+        parts.push(...item.toolCalls.map((call) => ({
+          functionCall: { name: call.name, args: call.arguments || {} }
+        })));
+        return { role: "model", parts };
       }
       return { role: "model", parts: [{ text: item.content }] };
     }
