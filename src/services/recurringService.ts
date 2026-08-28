@@ -54,13 +54,14 @@ export async function processDueRecurringTransactions() {
             isActive: true
           });
 
-          await import("./notificationService").then(m => m.publishNotification({
+          const m = await import("./notificationService");
+          await m.publishNotification({
             category: "transactions",
             title: "Recurring Transaction Processed",
             description: `₹${originalTx.amount} for ${originalTx.title}`,
             actionRoute: "/(tabs)/activity",
             dedupeKey: `recurring-proc:${recurring.id}:${recurring.nextRun}`
-          }, { notify: true }));
+          }, { notify: true });
         });
       }
     }

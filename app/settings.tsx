@@ -71,7 +71,7 @@ export default function SettingsScreen() {
           <Ionicons name="arrow-back" size={24} color="#0B1D3A" />
         </Pressable>
         <Text style={styles.headerTitle}>Settings</Text>
-        <View style={{ width: 24 }}>
+        <View style={styles.spacer}>
           {isResetting && <ActivityIndicator size="small" color="#0B1D3A" />}
         </View>
       </View>
@@ -133,6 +133,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  spacer: { width: 24 },
   container: { flex: 1, backgroundColor: '#F8F9FB' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 15 },
   backButton: { padding: 4 },

@@ -110,9 +110,8 @@ const AddGoalSheet = forwardRef<BottomSheetModal>((props, ref) => {
 
         try {
             if ( sheetMode === "edit" && editingGoalId) {
-                const existingGoal = await import("@/src/db/repository/goal").then(
-                    (module) => module.getGoalById(editingGoalId)
-                );
+                const module = await import("@/src/db/repository/goal");
+                const existingGoal = await module.getGoalById(editingGoalId);
 
                 if (!existingGoal){
                     Alert.alert("Goal not found")
