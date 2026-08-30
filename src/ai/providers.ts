@@ -123,7 +123,7 @@ async function request(url: string, init: RequestInit) {
       console.error("[FETCH TIMEOUT/CANCELED]", { url });
       throw new Error("The AI provider did not respond in time. Please try again.");
     }
-    console.error("[FETCH ERROR]", { url, error });
+    console.error("[FETCH ERROR] URL: " + url + " Error: " + String(error));
     throw error;
   } finally { clearTimeout(timer); }
 }

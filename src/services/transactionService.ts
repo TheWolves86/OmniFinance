@@ -7,12 +7,17 @@ const balanceAfter = (balance:number, type:string, amount:number) => balance + (
 const reverseBalance = (balance:number, type:string, amount:number) => balance + (type === "income" ? -amount : amount);
 
 export async function addTransactionInTransaction(data:AddTransactionData) {
-  const account = await getAccountById(data.accountId);
-  if (!account) throw new Error("Account not found");
-  if (!Number.isFinite(data.amount) || data.amount <= 0) throw new Error("Amount must be greater than zero");
-  if (data.type !== "income" && data.type !== "expense") throw new Error("Invalid transaction type");
-  await createTransaction(data);
-  await updateBalance(account.id, balanceAfter(account.balance, data.type, data.amount));
+  try {
+    const account = await getAccountById(data.accountId);
+    if (!account) throw new Error("Account not found");
+    if (!Number.isFinite(data.amount) || data.amount <= 0) throw new Error("Amount must be greater than zero");
+    if (data.type !== "income" && data.type !== "expense") throw new Error("Invalid transaction type");
+    await createTransaction(data);
+    await updateBalance(account.id, balanceAfter(account.balance, data.type, data.amount));
+  } catch (error) {
+    console.error("Error in addTransactionInTransaction: " + String(error));
+    throw error;
+  }
 }
 export async function addTransaction(data:AddTransactionData) {
   try {
