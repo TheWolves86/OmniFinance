@@ -15,6 +15,8 @@ export default function AICoachScreen() {
   const { initialQuestion } = useLocalSearchParams<{ initialQuestion?: string }>();
   const listRef = useRef<FlatList<Message>>(null);
   const initialProcessed = useRef(false);
+  const mountedRef = useRef(true);
+  useEffect(() => () => { mountedRef.current = false; }, []);
   const [messages, setMessages] = useState<Message[]>([{ id: "welcome", role: "assistant", content: "Hi! I'm your OmniFinance Coach. Ask me about your spending, balances, goals, bills, or budgets." }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,17 +29,19 @@ export default function AICoachScreen() {
     setInput(""); setError(null); setLoading(true); setMessages((current) => [...current, user]);
     try {
       const result = await runCoachTurn([...messages, user].map(({ role, content }) => ({ role, content })));
+      if (!mountedRef.current) return;
       setMessages((current) => [...current, { id: Date.now().toString() + "-assistant", role: "assistant", content: result.text, pendingAction: result.pendingAction }]);
       setPending(result.pendingAction ?? null);
     } catch (cause) {
+      if (!mountedRef.current) return;
       const raw = cause instanceof Error ? cause.message : "The AI Coach could not respond.";
-      if (raw.includes("Failed to fetch") || raw.includes("Network request failed") || raw.includes("Provider request failed")) {
-        setError("I couldn't access your financial data right now. Please try again.");
+      if (raw.includes("Failed to fetch") || raw.includes("Network request failed") || raw.includes("Provider request failed") || raw.includes("did not respond in time") || raw.includes("aborted") || raw.includes("canceled")) {
+        setError("I couldn't reach the AI provider. Check your internet connection and try again.");
       } else {
         setError(raw);
       }
     }
-    finally { setLoading(false); setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50); }
+    finally { if (mountedRef.current) setLoading(false); setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50); }
   };
 
   // Auto-send initial question from Dashboard
@@ -63,7 +67,7 @@ export default function AICoachScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={8}>
       <View style={styles.header}><Pressable style={styles.backButton} onPress={() => router.back()}><Ionicons name="arrow-back" size={18} color="#0B1D3A" /></Pressable><Text style={styles.brand}>OmniFinance</Text><View style={styles.headerActions}><Pressable style={styles.iconButton} onPress={() => router.push("/notifications")}><Ionicons name="notifications-outline" size={19} color="#0B1D3A" /></Pressable><Pressable style={styles.iconButton} onPress={() => router.push("/ai-settings")}><Ionicons name="settings-outline" size={19} color="#0B1D3A" /></Pressable></View></View>
       <FlatList ref={listRef} data={data} keyExtractor={(item) => item.id} contentContainerStyle={styles.messages} showsVerticalScrollIndicator={false} onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })} renderItem={({ item }) => <View style={[styles.bubble, item.role === "user" ? styles.userBubble : styles.aiBubble]}><Text style={item.role === "user" ? styles.userText : styles.aiText}>{item.content}</Text></View>} ListFooterComponent={loading ? <View style={styles.typing}><ActivityIndicator size="small" color="#0B1D3A" /><Text style={styles.typingText}>Coach is checking your data…</Text></View> : null} />
-      {error && <View style={styles.error}><Text style={styles.errorText} numberOfLines={3}>{error}</Text><Pressable onPress={() => { setError(null); void send(); }}><Text style={styles.retry}>Retry</Text></Pressable></View>}
+      {error && <View style={styles.error}><Text style={styles.errorText} numberOfLines={3}>{error}</Text><Pressable onPress={() => { setError(null); const lastUserMsg = messages.filter(m => m.role === "user").pop(); if (lastUserMsg) void send(lastUserMsg.content); }}><Text style={styles.retry}>Retry</Text></Pressable></View>}
       {pending && <View style={styles.confirmCard}><Text style={styles.confirmTitle}>{pending.summary}</Text><View style={styles.confirmRow}><Pressable style={styles.cancelButton} onPress={() => setPending(null)}><Text>Cancel</Text></Pressable><Pressable style={styles.confirmButton} onPress={() => void confirm()}><Text style={styles.confirmText}>Confirm</Text></Pressable></View></View>}
       {!pending && <View style={styles.chipsContainer}><FlatList horizontal data={quickPrompts} keyExtractor={(item) => item} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} renderItem={({ item }) => <Pressable style={({ pressed }) => [styles.chip, pressed && styles.pressed]} onPress={() => void send(item)}><Text style={styles.chipText}>{item}</Text></Pressable>} /></View>}
       <View style={styles.inputRow}><TextInput value={input} onChangeText={setInput} placeholder="Ask your AI Coach…" placeholderTextColor="#9CA3AF" style={styles.input} multiline maxLength={2000} editable={!loading && !pending} /><Pressable disabled={!input.trim() || loading || !!pending} style={[styles.send, (!input.trim() || loading || !!pending) && styles.sendDisabled]} onPress={() => void send()}><Ionicons name="arrow-up" size={20} color="#FFFFFF" /></Pressable></View>

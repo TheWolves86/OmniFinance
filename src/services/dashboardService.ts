@@ -1,5 +1,5 @@
 import { getAllGoals } from "@/src/db/repository/goal";
-import { getAllBudgets } from "@/src/db/repository/budget";
+import { getBudgetsForMonth } from "@/src/db/repository/budget";
 import { getRecentTransactions } from "@/src/db/repository/transaction";
 import { getTotalBalance, getMonthlyIncome, getMonthlyExpense } from "@/src/db/repository/dashboard";
 import type { Transaction } from "@/src/types/models";
@@ -30,7 +30,7 @@ export async function getDashboardData(): Promise<DashboardData> {
             getMonthlyIncome(),
             getMonthlyExpense(),
             getAllGoals(),
-            getAllBudgets(),
+            getBudgetsForMonth(new Date().toISOString().slice(0, 7)),
             getRecentTransactions(5)
         ]);
 

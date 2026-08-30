@@ -52,7 +52,7 @@ function uppercaseTypes(schema: any): any {
   return result;
 }
 
-const GEMINI_UNSUPPORTED = new Set(["additionalProperties", "default", "$schema", "$ref", "oneOf", "anyOf", "allOf", "not", "pattern", "format", "minLength", "maxLength", "minimum", "maximum", "minItems", "maxItems", "uniqueItems"]);
+const GEMINI_UNSUPPORTED = new Set(["additionalProperties", "$schema", "$id", "$ref", "$defs", "definitions", "oneOf", "anyOf", "allOf", "not", "patternProperties", "dependencies", "dependentRequired", "dependentSchemas", "const", "uniqueItems"]);
 
 function stripGeminiUnsupported(schema: any): any {
   if (!schema || typeof schema !== "object") return schema;
@@ -107,7 +107,7 @@ function normalizeForAnthropic(tool: any): any {
 
 async function request(url: string, init: RequestInit) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(() => controller.abort(), 60000);
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
     const body = await response.text();
@@ -118,7 +118,11 @@ async function request(url: string, init: RequestInit) {
       throw new Error(parsed?.error?.message || parsed?.message || "Provider request failed (" + response.status + ")");
     }
     return parsed;
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.name === "AbortError" || error?.message?.includes("aborted") || error?.message?.includes("canceled")) {
+      console.error("[FETCH TIMEOUT/CANCELED]", { url });
+      throw new Error("The AI provider did not respond in time. Please try again.");
+    }
     console.error("[FETCH ERROR]", { url, error });
     throw error;
   } finally { clearTimeout(timer); }
