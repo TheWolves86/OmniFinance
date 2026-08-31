@@ -97,8 +97,7 @@ const BudgetsBottomSheet = forwardRef<BottomSheetModal>(
             setCategories(data ?? []);
           } catch (error) {
             console.error(
-              "Error loading budget categories:",
-              error
+              "Error loading budget categories: " + String(error)
             );
           }
 

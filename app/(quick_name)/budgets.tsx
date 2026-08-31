@@ -78,8 +78,7 @@ export default function BudgetsPage() {
       setBudgets(budgetsWithSpent);
     } catch (error) {
       console.error(
-        "Error loading budgets:",
-        error
+        "Error loading budgets: " + String(error)
       );
     }
   }, [currentMonth]);
