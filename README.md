@@ -1,8 +1,5 @@
 
-
-Uploading OmniFinance.mp4…
-
-﻿# OmniFinance
+# OmniFinance
 
 A mobile personal finance, budget tracking, and money management app built with React Native, Expo, SQLite, and multi-provider AI.
 
@@ -161,3 +158,8 @@ Just Downlaod the apk from the release.
 Ai was used to get help in making the ai chat feature and the automatic notification capture feature.
 
 ## Demo Video
+
+
+
+https://github.com/user-attachments/assets/9a4a2218-da4e-4414-806b-2947695f05bc
+
