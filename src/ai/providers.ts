@@ -114,7 +114,7 @@ async function request(url: string, init: RequestInit) {
     let parsed: any = null;
     try { parsed = body ? JSON.parse(body) : null; } catch { /* provider returned non-JSON */ }
     if (!response.ok) {
-      console.error("[PROVIDER ERROR]", { url, status: response.status, body });
+      console.error("[PROVIDER ERROR] url: " + url + " status: " + response.status);
       throw new Error(parsed?.error?.message || parsed?.message || "Provider request failed (" + response.status + ")");
     }
     return parsed;
@@ -123,7 +123,7 @@ async function request(url: string, init: RequestInit) {
       console.error("[FETCH TIMEOUT/CANCELED]", { url });
       throw new Error("The AI provider did not respond in time. Please try again.");
     }
-    console.error("[FETCH ERROR]", { url, error });
+    console.error("[FETCH ERROR] url: " + url + " error: " + String(error));
     throw error;
   } finally { clearTimeout(timer); }
 }
