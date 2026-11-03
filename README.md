@@ -163,3 +163,8 @@ Ai was used to get help in making the ai chat feature and the automatic notifica
 
 https://github.com/user-attachments/assets/9a4a2218-da4e-4414-806b-2947695f05bc
 
+## Image of the app
+
+
+
+<img width="1080" height="2220" alt="Screenshot_20260831-223020_OmniFinance" src="https://github.com/user-attachments/assets/4a4103dd-da0b-4594-a850-775b489a24bf" />
