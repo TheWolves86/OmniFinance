@@ -71,7 +71,7 @@ export default function SettingsScreen() {
           <Ionicons name="arrow-back" size={24} color="#0B1D3A" />
         </Pressable>
         <Text style={styles.headerTitle}>Settings</Text>
-        <View style={{ width: 24 }}>
+        <View style={styles.headerSpacer}>
           {isResetting && <ActivityIndicator size="small" color="#0B1D3A" />}
         </View>
       </View>
@@ -121,11 +121,11 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Danger Zone</Text>
         <Pressable style={[styles.row, isResetting && styles.rowDisabled]} onPress={handleResetFinancialData} disabled={isResetting}>
           <Ionicons name="trash-outline" size={20} color="#B42318" />
-          <Text style={[styles.rowText, { color: '#B42318' }]}>Reset Financial Data</Text>
+          <Text style={[styles.rowText, styles.dangerText]}>Reset Financial Data</Text>
         </Pressable>
         <Pressable style={[styles.row, isResetting && styles.rowDisabled]} onPress={handleResetEverything} disabled={isResetting}>
           <Ionicons name="warning-outline" size={20} color="#B42318" />
-          <Text style={[styles.rowText, { color: '#B42318' }]}>Reset Everything</Text>
+          <Text style={[styles.rowText, styles.dangerText]}>Reset Everything</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -137,9 +137,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 15 },
   backButton: { padding: 4 },
   headerTitle: { fontSize: 20, fontWeight: '700', color: '#0B1D3A' },
+  headerSpacer: { width: 24 },
   content: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: { marginTop: 24, marginBottom: 8, fontSize: 13, fontWeight: '700', color: '#8A93A6', textTransform: 'uppercase', letterSpacing: 0.5 },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: '#F0F1F4' },
   rowText: { marginLeft: 12, fontSize: 16, fontWeight: '600', color: '#0B1D3A' },
+  dangerText: { color: '#B42318' },
   rowDisabled: { opacity: 0.5 },
 });

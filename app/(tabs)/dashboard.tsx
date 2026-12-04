@@ -84,7 +84,7 @@ const Dashboard = () => {
               </View>
               <Text style={styles.brandText}>OmniFinance</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+            <View style={styles.headerActions}>
               <Pressable style={styles.notificationButton} onPress={() => router.push('/notifications')}>
                 <Ionicons name="notifications-outline" size={20} color="#0B1D3A" />
               </Pressable>
@@ -168,7 +168,7 @@ const Dashboard = () => {
               blurOnSubmit
               onSubmitEditing={handleSend}
             />
-            <Animated.View style={{ transform: [{ scale: sendScale }] }}>
+            <Animated.View style={[styles.sendIconWrapper, { transform: [{ scale: sendScale }] }]}>
               <Pressable
                 disabled={!aiInput.trim() || aiSending}
                 style={[styles.aiSendButton, (!aiInput.trim() || aiSending) && styles.aiSendDisabled]}
@@ -242,7 +242,7 @@ const Dashboard = () => {
           </View>
         </View>
 
-        <View style={{ height: 24 }} />
+        <View style={styles.spacer} />
       </ScrollView>
     </SafeAreaView>
   )
@@ -283,6 +283,11 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#0B1D3A',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
   },
   notificationButton: {
     padding: 8,
@@ -430,6 +435,8 @@ const styles = StyleSheet.create({
   aiSendDisabled: {
     opacity: 0.3,
   },
+  sendIconWrapper: {},
+  spacer: { height: 24 },
   aiChips: {
     gap: 8,
     paddingTop: 12,
