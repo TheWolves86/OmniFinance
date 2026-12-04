@@ -307,7 +307,7 @@ async function gemini(input: ProviderRequest, key: string): Promise<ProviderResp
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 export async function getProvider(name: AIProviderName) {
-  const key = await getItem(keyByProvider[name]) || (name === "gemini" ? await getItem(STORAGE_KEYS.API_KEY) : null);
+  const key = await getItem(keyByProvider[name]);
   if (!key) throw new Error("No API key configured for " + name + ". Add one in AI settings.");
   return { name, key };
 }
