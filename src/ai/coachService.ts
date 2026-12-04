@@ -40,7 +40,7 @@ export async function runCoachTurn(history: ChatMessage[]): Promise<CoachTurn> {
         }
         toolMessages.push({ role: "tool", content: typeof executed.result === "string" ? executed.result : JSON.stringify(executed.result), toolCallId: call.id, name: call.name });
       } catch (toolError) {
-        console.error("[AI TOOL ERROR]", { tool: call.name, arguments: call.arguments, error: toolError });
+        console.error("[AI TOOL ERROR] tool: " + call.name + " error: " + String(toolError));
         toolMessages.push({ role: "tool", content: JSON.stringify({ error: toolError instanceof Error ? toolError.message : "Tool execution failed" }), toolCallId: call.id, name: call.name });
       }
     }
